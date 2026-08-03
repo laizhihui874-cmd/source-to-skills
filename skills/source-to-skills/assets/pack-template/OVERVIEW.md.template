@@ -5,6 +5,7 @@
 - Source hash: `{{SOURCE_SHA256}}`
 - Input type: `{{SOURCE_TYPE}}`
 - Extraction adapter: `{{ADAPTER}}`
+- Body window: `{{BODY_WINDOW}}`
 
 ## Thesis and structure
 

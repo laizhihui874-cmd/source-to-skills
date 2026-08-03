@@ -1,0 +1,13 @@
+{
+  "id": "{{UNIT_ID}}",
+  "unit_type": "{{framework|principle|case|counterexample|term}}",
+  "summary": "{{PARAPHRASED_UNIT}}",
+  "evidence": [
+    {
+      "chunk_id": "{{CHUNK_ID}}",
+      "location": {"kind": "{{LOCATION_KIND}}", "value": "{{LOCATION_VALUE}}"},
+      "label": "{{EVIDENCE_LABEL}}",
+      "source_context": "{{SOURCE_CONTEXT}}"
+    }
+  ]
+}

@@ -26,6 +26,8 @@ HTML_EXTENSIONS = {".html", ".htm", ".xhtml"}
 SUBTITLE_EXTENSIONS = {".srt", ".vtt"}
 AUDIO_EXTENSIONS = {".mp3", ".m4a", ".wav", ".flac", ".aac", ".ogg", ".opus"}
 VIDEO_EXTENSIONS = {".mp4", ".mkv", ".mov", ".webm", ".avi", ".m4v"}
+GUTENBERG_START = re.compile(r"^\s*\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK\b.*\*\*\*\s*$", re.IGNORECASE)
+GUTENBERG_END = re.compile(r"^\s*\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK\b.*\*\*\*\s*$", re.IGNORECASE)
 
 
 class TextExtractor(HTMLParser):
@@ -99,9 +101,62 @@ def fetch_url(url: str, work: Path, warnings: list[str]) -> Path:
     return target
 
 
+def text_body_window(lines: list[str]) -> tuple[int, int, dict[str, int | str]]:
+    """Return a safe body slice and its original 1-based line window."""
+    start_marker = next((index for index, line in enumerate(lines) if GUTENBERG_START.match(line)), None)
+    if start_marker is None:
+        return 0, len(lines), {"mode": "full_file", "start_line": 1, "end_line": len(lines)}
+    end_marker = next(
+        (index for index, line in enumerate(lines[start_marker + 1 :], start_marker + 1) if GUTENBERG_END.match(line)),
+        None,
+    )
+    if end_marker is None:
+        return 0, len(lines), {"mode": "full_file", "start_line": 1, "end_line": len(lines)}
+    body_start = start_marker + 1
+    body_end = end_marker
+    return body_start, body_end, {
+        "mode": "project_gutenberg",
+        "start_line": body_start + 1,
+        "end_line": body_end,
+    }
+
+
+def line_located_paragraphs(lines: list[str], *, first_line: int) -> list[str]:
+    sections: list[str] = []
+    block: list[str] = []
+    block_start = first_line
+
+    def flush(end_line: int) -> None:
+        nonlocal block
+        if not block:
+            return
+        sections.append(
+            f"{location_marker('line-range', f'{block_start}-{end_line}')}\n\n"
+            + "\n".join(block).rstrip()
+        )
+        block = []
+
+    for offset, line in enumerate(lines):
+        line_number = first_line + offset
+        if not line.strip():
+            flush(line_number - 1)
+            continue
+        if not block:
+            block_start = line_number
+        block.append(line)
+    flush(first_line + len(lines) - 1)
+    return sections
+
+
 def extract_text(path: Path) -> tuple[str, dict]:
     value, encoding = read_text_lossy(path)
-    return f"{location_marker('file', path.name)}\n\n{value.strip()}\n", {"adapter": "text", "encoding": encoding}
+    lines = value.replace("\r\n", "\n").replace("\r", "\n").splitlines()
+    body_start, body_end, body_window = text_body_window(lines)
+    sections = line_located_paragraphs(lines[body_start:body_end], first_line=body_start + 1)
+    if not sections:
+        raise STSError(f"No readable text content was found in {path.name}.")
+    normalized = f"{location_marker('file', path.name)}\n\n" + "\n\n".join(sections) + "\n"
+    return normalized, {"adapter": "text", "encoding": encoding, "body_window": body_window}
 
 
 def extract_html(path: Path) -> tuple[str, dict]:
@@ -347,6 +402,7 @@ def main() -> int:
     manifest = {
         "schema_version": "1.0",
         "tool": "source-to-skills",
+        "tool_version": "0.2.0-beta.1",
         "source_input": source_value,
         "resolved_source": str(source),
         "source_name": source.name,

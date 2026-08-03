@@ -1,0 +1,13 @@
+# {{TITLE}} — Consolidation Audit
+
+## Accepted methods
+
+<!-- For each accepted method, state merged inventory units, independent support, transfer result, distinctness, nearest sibling, and historical limitations. -->
+
+## Rejected or evidence-only units
+
+<!-- Record duplicates, generic advice, summaries, unsupported claims, cases used only as evidence, counterexamples used only as boundaries, and shared glossary terms. -->
+
+## Merge and split decisions
+
+<!-- Explain every close sibling pair. Merge when trigger and completion condition substantially overlap; split only when the routing boundary is observable. -->

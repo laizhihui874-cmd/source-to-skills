@@ -18,6 +18,7 @@ DEFAULT_TARGETS = {
     "claude": Path.home() / ".claude" / "skills",
     "cursor": Path.home() / ".cursor" / "skills",
 }
+MANIFEST_CLIENTS = {"codex": "codex", "claude": "claude_code", "cursor": "cursor"}
 
 
 def parse_args() -> argparse.Namespace:
@@ -26,6 +27,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--client", required=True, choices=tuple(DEFAULT_TARGETS))
     parser.add_argument("--target", type=Path, default=None, help="Override client skill root")
     parser.add_argument("--apply", action="store_true", help="Apply the previewed copy operations")
+    parser.add_argument("--report", type=Path, default=None, help="Also write the machine-readable result to this path")
     return parser.parse_args()
 
 
@@ -62,16 +64,24 @@ def main() -> int:
         "mode": "applied" if args.apply else "preview",
         "target_root": str(target_root),
         "operations": operations,
-        "discovery_status": "not_verified",
+        "format_status": "not_run",
+        "install_status": "installed" if args.apply else "not_run",
+        "discovery_status": "not_run",
         "behavior_status": "not_run",
     }
     if args.apply:
         manifest_path = args.pack.resolve() / "PACK_MANIFEST.json"
         if manifest_path.is_file():
             manifest = read_json(manifest_path)
-            compatibility = manifest.setdefault("client_compatibility", {})
-            compatibility[args.client] = "installed"
+            clients = manifest.setdefault("clients", {})
+            client = clients.setdefault(MANIFEST_CLIENTS[args.client], {})
+            client["install_status"] = "installed"
+            client.setdefault("format_status", "not_run")
+            client.setdefault("discovery_status", "not_run")
+            client.setdefault("behavior_status", "not_run")
             write_json(manifest_path, manifest)
+    if args.report:
+        write_json(args.report.resolve(), result)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

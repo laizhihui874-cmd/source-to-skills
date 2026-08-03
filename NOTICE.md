@@ -15,6 +15,7 @@ Source to Skills was substantially modified on 2026-08-03. Major changes include
 - deterministic TXT, Markdown, HTML, EPUB, subtitle, PDF, audio, video, and URL ingestion adapters;
 - explicit OCR, ASR, sampled-frame, provenance, and degradation states;
 - a new evidence-to-action distillation pipeline;
+- a structured framework/principle/case/counterexample/term inventory and cross-context, transfer, and distinctness gates informed by the upstream extraction and verification workflow;
 - standards-compliant generated child Skill frontmatter;
 - source maps, pack manifests, validation, evaluation, and safe client installers;
 - Codex, Claude Code, and Cursor compatibility guidance;

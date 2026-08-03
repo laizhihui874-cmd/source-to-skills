@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from _common import STSError, read_json, slugify, write_json
+from render_audit_docs import expected_documents
 
 
 def render(template: Path, replacements: dict[str, str]) -> str:
@@ -49,14 +50,15 @@ def main() -> int:
         "SOURCE_SHA256": source["source_sha256"],
         "SOURCE_TYPE": source["source_type"],
         "ADAPTER": source["adapter"],
+        "BODY_WINDOW": json.dumps(source.get("body_window"), ensure_ascii=False),
     }
     for source_name, target_name in (
         ("OVERVIEW.md.template", "OVERVIEW.md"),
         ("INDEX.md.template", "INDEX.md"),
-        ("GLOSSARY.md.template", "GLOSSARY.md"),
     ):
         (output / target_name).write_text(render(templates / source_name, replacements), encoding="utf-8")
-    (output / "candidates.jsonl").write_text("", encoding="utf-8")
+    for name in ("inventory.jsonl", "candidates.jsonl", "accepted.jsonl", "rejected.jsonl"):
+        (output / name).write_text("", encoding="utf-8")
     if args.slug:
         slug = slugify(args.slug)
     else:
@@ -65,8 +67,10 @@ def main() -> int:
         except STSError:
             slug = f"source-{source['source_sha256'][:8]}"
     pack_manifest = {
-        "schema_version": "1.0",
+        "schema_version": "1.2",
+        "distillation_schema_version": "1.2",
         "tool": "source-to-skills",
+        "tool_version": "0.2.0-beta.1",
         "title": args.title,
         "slug": slug,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -74,21 +78,31 @@ def main() -> int:
         "source_sha256": source["source_sha256"],
         "source_type": source["source_type"],
         "extraction_adapter": source["adapter"],
+        "body_window": source.get("body_window"),
         "extraction_warnings": source.get("warnings", []),
+        "inventory_count": 0,
         "candidate_count": 0,
         "accepted_skill_count": 0,
         "rejected_candidate_count": 0,
         "validation_status": "not_run",
+        "source_audit_status": "not_run",
+        "semantic_audit_status": "not_run",
         "execution_status": "not_run",
         "publication_status": "not_cleared_for_publication",
-        "client_compatibility": {
-            "codex": "not_run",
-            "claude": "not_run",
-            "cursor": "not_run",
+        "clients": {
+            client: {
+                "format_status": "not_run",
+                "install_status": "not_run",
+                "discovery_status": "not_run",
+                "behavior_status": "not_run",
+            }
+            for client in ("codex", "claude_code", "cursor")
         },
         "known_gaps": source.get("warnings", []),
     }
     write_json(output / "PACK_MANIFEST.json", pack_manifest)
+    for name, content in expected_documents(output).items():
+        (output / name).write_text(content, encoding="utf-8")
     print(json.dumps(pack_manifest, ensure_ascii=False, indent=2))
     return 0
 

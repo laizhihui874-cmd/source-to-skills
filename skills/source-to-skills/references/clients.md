@@ -6,7 +6,7 @@
 |---|---|---|
 | Codex | `~/.codex/skills/` | Baseline; validate with the Codex skill validator and verify discovery in a fresh session when possible |
 | Claude Code | `~/.claude/skills/` | Compatible after frontmatter and discovery verification |
-| Cursor | `~/.cursor/skills/` | Compatible after the current client can discover and trigger it |
+| Cursor | `~/.cursor/skills/` | Beta currently validates format and package preview only; discovery and behavior remain `not_run` |
 
 Project-level destinations vary by client and repository conventions. Pass an explicit `--target` rather than guessing.
 
@@ -23,4 +23,4 @@ Use these labels independently for every client:
 - `discovered`: the client listed or loaded the skill.
 - `behavior_tested`: at least one trigger and one execution case passed.
 
-Never report `behavior_tested` from a copy operation or static validator.
+Never report `behavior_tested` from a copy operation or static validator. Track `format_status`, `install_status`, `discovery_status`, and `behavior_status` independently. A package preview may additionally record `package_preview_status`, but it cannot upgrade discovery or behavior.

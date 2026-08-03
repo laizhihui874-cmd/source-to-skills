@@ -4,7 +4,8 @@
 
 | Input | Primary path | Fallback | Provenance unit |
 |---|---|---|---|
-| TXT/Markdown/HTML | Decode and normalize | alternate encoding | line/heading |
+| TXT/Markdown | Decode, detect a known body window, and attach original line ranges | alternate encoding | line range/heading |
+| HTML | Extract visible text | alternate encoding | file/heading |
 | EPUB | OPF spine and HTML extraction | archive order with warning | chapter/item |
 | Text PDF | `pdftotext -layout` | none | page |
 | Scanned PDF | `ocrmypdf` then `pdftotext` | stop and report | page |
@@ -40,6 +41,8 @@ Treat transcript and visual evidence as separate channels. A transcript-only run
 ## Long-source rules
 
 Keep structural boundaries when possible. Chunk by chapter, heading, page, or cue before falling back to character size. Carry a small overlap only for continuity. Never duplicate overlapping evidence when counting independent support.
+
+For plain text, attach a structured `line-range` marker to every paragraph using original 1-based source lines. Detect standard Project Gutenberg START/END markers and exclude everything outside them. Record `body_window.mode`, `start_line`, and `end_line` in `manifest.json`. If a START marker has no matching END marker, keep the full file and do not claim boilerplate removal.
 
 ## Failure rules
 

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "client": "codex",
+  "model": "gpt-5.6-luna",
+  "reasoning_effort": "max",
+  "run_at": "",
+  "status": "not_run",
+  "tool_availability": {},
+  "cases": [],
+  "summary": {
+    "boundary": {"passed": 0, "total": 0},
+    "execution": {"passed": 0, "total": 0},
+    "sibling_confusion": {"passed": 0, "total": 0}
+  }
+}

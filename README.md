@@ -11,12 +11,15 @@ source file or URL
   -> extraction / OCR / transcription / sampled frames
   -> normalized Markdown + provenance manifest
   -> deterministic chunks
-  -> evidence-to-action distillation
+  -> five-view inventory + three-part verification
+  -> consolidation into evidence-to-action methods
   -> child Agent Skills + source maps + tests
   -> validation and optional installation
 ```
 
 This is not a summarizer. A generated child skill must have a recognizable trigger, a decision or procedure, evidence locations, boundaries, and tests.
+
+The distillation stage separately inventories frameworks, principles, cases, counterexamples, and source-specific terms. Accepted methods must record cross-context support, a novel transfer check, and a nearest-sibling distinctness decision. Every evidence item explains its source-context classification; `author_experience` requires both observed action and observed result. Hypothetical examples and recommendations are never presented as observed author results.
 
 ## Supported inputs
 
@@ -71,8 +74,13 @@ python3 "$SKILL_DIR/scripts/new_pack.py" \
   --source-manifest work/source/manifest.json \
   --output work/pack \
   --title "Example Source"
-python3 "$SKILL_DIR/scripts/validate_pack.py" work/pack
+python3 "$SKILL_DIR/scripts/render_audit_docs.py" work/pack
+python3 "$SKILL_DIR/scripts/validate_pack.py" work/pack \
+  --chunks work/chunks/chunks.jsonl \
+  --behavior-report work/pack/behavior-report.json
 ```
+
+Omit `--behavior-report` until isolated runs have actually been captured. Static validation never upgrades execution to passed.
 
 For a custom local ASR backend, set a command template containing `{input}` and `{output}`. It is tokenized and executed without a shell:
 
@@ -85,17 +93,22 @@ export SOURCE_TO_SKILLS_TRANSCRIBE_CMD='your-transcriber --input {input} --vtt {
 Each generated pack contains:
 
 - a pack manifest and source overview;
-- candidate and rejection evidence;
+- a five-view source inventory;
+- accepted, rejected, merge, split, and transfer evidence;
+- a human-readable consolidation audit;
 - one directory per child skill;
 - a source map for every material claim;
 - trigger, negative, boundary, sibling-confusion, and execution tests;
 - separate structural-validation and execution-test states.
+- a separate machine-resolved source-audit state.
+- a separate semantic-audit state and deterministic Glossary/Consolidation views.
+- raw per-case behavior evidence when execution was actually tested.
 
 ## Client support
 
-- **Codex:** specification baseline.
-- **Claude Code:** format-compatible target; verify discovery and behavior independently.
-- **Cursor:** format-compatible target; verify discovery and behavior independently.
+- **Codex:** beta behavior baseline; validate with fresh isolated sessions.
+- **Claude Code:** beta format/install/discovery smoke target; full behavior remains independently reported.
+- **Cursor:** beta format and package-preview target only; discovery and behavior are explicitly `not_run`.
 
 The included installer previews changes by default and archives an existing skill before replacement:
 

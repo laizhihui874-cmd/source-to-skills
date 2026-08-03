@@ -1,0 +1,27 @@
+{
+  "id": "{{CANDIDATE_ID}}",
+  "title": "{{TITLE}}",
+  "skill_name": "{{SKILL_NAME}}",
+  "trigger": "{{TRIGGER}}",
+  "decision": "{{DECISION}}",
+  "procedure": ["{{STEP}}"],
+  "evidence": [],
+  "boundary": ["{{BOUNDARY}}"],
+  "limitations": ["{{LIMITATION}}"],
+  "merged_units": ["{{UNIT_ID}}"],
+  "verification": {
+    "cross_context": {"status": "{{passed|limited}}", "reason": "{{REASON}}"},
+    "transfer": {
+      "status": "passed",
+      "novel_prompt": "{{NOVEL_PROMPT}}",
+      "expected_adaptation": "{{EXPECTED_ADAPTATION}}"
+    },
+    "distinctness": {
+      "status": "passed",
+      "nearest_sibling": null,
+      "reason": "{{DISTINCT_TRIGGER_AND_COMPLETION}}"
+    }
+  },
+  "status": "{{accepted|rejected}}",
+  "reason": "{{DECISION_REASON}}"
+}
