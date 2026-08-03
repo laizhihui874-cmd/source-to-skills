@@ -1,0 +1,26 @@
+---
+name: {{SKILL_NAME}}
+description: {{DESCRIPTION_WITH_TRIGGER}}
+---
+
+# {{DISPLAY_NAME}}
+
+## Inputs
+
+<!-- State the minimum information required. -->
+
+## Procedure
+
+1. <!-- Execute the method. -->
+
+## Decision rules
+
+<!-- State conditional choices and observable signals. -->
+
+## Boundaries
+
+<!-- State when not to use this method and what to do instead. -->
+
+## Completion check
+
+<!-- Define what a successful result contains. -->

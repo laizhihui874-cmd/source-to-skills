@@ -1,0 +1,4 @@
+interface:
+  display_name: "Source to Skills"
+  short_description: "Turn long-form sources into grounded agent skills"
+  default_prompt: "Use $source-to-skills to turn this book, document, video, or audio source into a tested skill pack."

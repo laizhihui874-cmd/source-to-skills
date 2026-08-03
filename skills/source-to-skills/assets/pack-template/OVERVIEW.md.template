@@ -1,0 +1,23 @@
+# {{TITLE}} — Source Overview
+
+## Source identity
+
+- Source hash: `{{SOURCE_SHA256}}`
+- Input type: `{{SOURCE_TYPE}}`
+- Extraction adapter: `{{ADAPTER}}`
+
+## Thesis and structure
+
+<!-- Describe the source's central claim and structural map. -->
+
+## Vocabulary
+
+<!-- Define source-specific terms. -->
+
+## Limitations and modality gaps
+
+<!-- Record OCR, ASR, visual, edition, and access gaps. -->
+
+## Contradictions and open questions
+
+<!-- Preserve unresolved tensions instead of inventing a synthesis. -->
